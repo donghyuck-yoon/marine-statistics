@@ -6,10 +6,10 @@
   "description": "Official KMA data portal daily CSV; manually uploaded, automatically validated and merged",
   "summary": {
     "marine": {
-      "records": 96083,
+      "records": 96200,
       "stations_with_history": 52,
       "first_observation": "2016-01-01",
-      "last_observation": "2026-11-26"
+      "last_observation": "2026-11-29"
     },
     "coastal": {
       "records": 213689,
@@ -203,15 +203,15 @@
       "source": "marine",
       "year": 2026,
       "path": "data/marine/2026.csv",
-      "rows": 13891,
-      "last_observation": "2026-11-26",
-      "bytes": 301225,
-      "sha256": "e590c126e3b81f49a1744595f2755b61d9058abf148d8337bd19f85972351a06"
+      "rows": 14008,
+      "last_observation": "2026-11-29",
+      "bytes": 303785,
+      "sha256": "2a9aff29701035dbde27fcf9bc2bab8f111980de002aa95affaf37eb515dd297"
     }
   ],
   "update_mode": "semi-automatic-official-portal-csv",
-  "last_portal_import_at_kst": "2026-11-27T09:38:56+09:00",
+  "last_portal_import_at_kst": "2026-11-30T08:03:31+09:00",
   "last_portal_import_files": [
-    "OBS_BUOY_DD_20261127093609.csv"
+    "OBS_BUOY_DD_20261130080241.csv"
   ]
 }
