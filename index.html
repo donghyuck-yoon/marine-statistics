@@ -672,13 +672,14 @@ function dailySstSvg(region,model){
  // Compact legend lives INSIDE the black plot frame, with data below its reserved band.
  function compactRanges(years){
   const sorted=[...years].sort((a,b)=>a-b),groups=[];
-  for(let i=0;i<sorted.length;){let j=i;while(j+1<sorted.length&&sorted[j+1]===sorted[j]+1)j++;groups.push(i===j?String(sorted[i]):sorted[i]+'~'+sorted[j]);i=j+1;}
+  for(let i=0;i<sorted.length;){let j=i;while(j+1<sorted.length&&sorted[j+1]===sorted[j]+1)j++;groups.push(i===j?sorted[i]+'년':sorted[i]+'~'+sorted[j]+'년');i=j+1;}
   return groups.join(', ');
  }
  const gray=model.selected.filter(item=>item.color.toLowerCase()==='#c9cecf').map(item=>item.year);
  const distinct=model.selected.filter(item=>item.color.toLowerCase()!=='#c9cecf');
  const barYears=model.selected.filter(item=>item.bar);
- const legend=[...(gray.length?[[compactRanges(gray),'#c9cecf']]:[]),...distinct.map(item=>[String(item.year),item.color]),[model.avgStart+'~'+model.avgEnd+' 평균',model.avgColor],...(barYears.length?[['평균 초과 (+)','#ff0000','bar'],['평균 미만 (−)','#0000ff','bar']]:[])];
+ const avgLabel='최근 '+model.avgYears.length+'년('+model.avgStart+'~'+model.avgEnd+') 평균';
+ const legend=[...(gray.length?[[compactRanges(gray),'#c9cecf']]:[]),...distinct.map(item=>[item.year+'년',item.color]),[avgLabel,model.avgColor],...(barYears.length?[['평균 초과 (+)','#ff0000','bar'],['평균 미만 (−)','#0000ff','bar']]:[])];
  const legendCols=4,legendRowHeight=18,legendRows=Math.max(1,Math.ceil(legend.length/legendCols));
  const dataTop=top+legendRows*legendRowHeight+14;
  const vmin=valid.length?Math.min(...valid):0,vmax=valid.length?Math.max(...valid):1;
