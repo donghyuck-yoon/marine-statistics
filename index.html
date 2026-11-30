@@ -708,7 +708,7 @@ function dailySstSvg(region,model){
  const step=Math.max(1,Math.ceil((days.length-1)/10)),tickIdx=[];
  for(let i=0;i<days.length;i+=step)tickIdx.push(i);
  if(tickIdx[tickIdx.length-1]!==days.length-1)tickIdx.push(days.length-1);
- const ticks=tickIdx.map(i=>'<text x="'+x(i)+'" y="'+(bottom+19)+'" font-size="12" fill="#000000" text-anchor="middle">'+days[i]+'</text>').join('');
+ const ticks=tickIdx.map(i=>'<text x="'+x(i)+'" y="'+(bottom+19)+'" font-size="12" fill="#000000" text-anchor="middle">'+days[i].replace(/^(\d{2})-(\d{2})$/,(_,mm,dd)=>mm+'월'+dd+'일')+'</text>').join('');
  // Paint ordinary gray historical lines first so bars and colored years stay visible on overlaps.
  const grayLines=model.selected.filter(item=>item.color.toLowerCase()==='#c9cecf').map(item=>paths(data.lines[item.year],item.color,2.5,1)).join('');
  const accentLines=model.selected.filter(item=>item.color.toLowerCase()!=='#c9cecf').map(item=>paths(data.lines[item.year],item.color,2.5,1)).join('');
