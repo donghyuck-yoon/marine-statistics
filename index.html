@@ -714,9 +714,9 @@ function dailySstSvg(region,model){
    return '<text x="'+x(i)+'" y="'+(bottom+(dd==='10'?36:19))+'" font-size="12" fill="#000000" text-anchor="middle">'+label+'</text>';
  }).join('');
  // Paint ordinary gray historical lines first so bars and colored years stay visible on overlaps.
- const grayLines=model.selected.filter(item=>item.color.toLowerCase()==='#c9cecf').map(item=>paths(data.lines[item.year],item.color,2.5,1)).join('');
- const accentLines=model.selected.filter(item=>item.color.toLowerCase()!=='#c9cecf').map(item=>paths(data.lines[item.year],item.color,2.5,1)).join('');
- const avg=paths(data.avg,model.avgColor,1.4,1);
+ const grayLines=model.selected.filter(item=>item.color.toLowerCase()==='#c9cecf').map(item=>paths(data.lines[item.year],item.color,1,1)).join('');
+ const accentLines=model.selected.filter(item=>item.color.toLowerCase()!=='#c9cecf').map(item=>paths(data.lines[item.year],item.color,1,1)).join('');
+ const avg=paths(data.avg,model.avgColor,1,1);
  const legendStart=top+16;
  const legends=legend.map((entry,i)=>{
   const col=i%legendCols,row=Math.floor(i/legendCols),lx=left+9+col*202,ly=legendStart+row*legendRowHeight;
@@ -729,7 +729,7 @@ function dailySstSvg(region,model){
  }).join('');
  const titleYLabel='<text x="20" y="'+((dataTop+bottom)/2)+'" transform="rotate(-90 20 '+((dataTop+bottom)/2)+')" fill="#000000" font-size="14" text-anchor="middle">해수면 온도(℃)</text>';
  // Anomaly columns share the original SST Y-axis and are anchored to the daily mean curve.
- const barGroupWidth=Math.min(10,(plotXRight-plotXLeft)/Math.max(1,days.length-1)*.86);
+ const barGroupWidth=Math.min(6,(plotXRight-plotXLeft)/Math.max(1,days.length-1)*.86);
  const colWidth=barYears.length?Math.max(.5,barGroupWidth/barYears.length):0;
  let anomalyBars='';
  for(let yi=0;yi<barYears.length;yi++){
