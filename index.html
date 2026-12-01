@@ -181,6 +181,14 @@ main > aside, main > div, main section, .panel, #tableSlot, #chartSlot {min-widt
 <div class="toolbar"><h2 style="margin:0">일별 해수면온도 비교</h2><div class="daily-actions"><button class="secondary" id="dailyMake">시계열 4장 생성</button><button class="secondary" id="dailyCsv" disabled>일별 자료 CSV</button></div></div>
 <div class="daily-range" role="group" aria-label="시계열 연도와 날짜 범위"><label for="dailyTargetYear">대상 연도<input id="dailyTargetYear" type="number" min="2000" max="2100" value="2026"></label><label for="dailyDateFrom">시작일<input id="dailyDateFrom" type="date" value="2026-09-17"></label><span class="daily-separator">~</span><label for="dailyDateTo">종료일<input id="dailyDateTo" type="date" value="2026-11-16"></label></div>
 <div class="daily-config">
+  <div class="daily-config-header"><strong>시계열 · 편차 막대 굵기</strong><label style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><input id="dailyWidthAuto" type="checkbox" checked> 날짜 범위에 따라 자동 조절</label></div>
+  <div class="daily-config-row" id="dailyWidthControls" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+    <label>검정색 평균선 <output id="dailyMeanWidthOut">자동</output><input id="dailyMeanWidth" type="range" min="0.4" max="5" step="0.1" value="1.4" disabled></label>
+    <label>강조 연도선 <output id="dailyAccentWidthOut">자동</output><input id="dailyAccentWidth" type="range" min="0.4" max="5" step="0.1" value="2.5" disabled></label>
+    <label>과거 회색선 <output id="dailyGrayWidthOut">자동</output><input id="dailyGrayWidth" type="range" min="0.4" max="4" step="0.1" value="2.5" disabled></label>
+    <label>편차 막대 최대 폭 <output id="dailyBarWidthOut">자동</output><input id="dailyBarWidth" type="range" min="1" max="18" step="0.5" value="10" disabled></label>
+  </div>
+  <p class="caption" id="dailyWidthStatus" style="margin:5px 0 10px">자동 조절: 선택 날짜 수와 그래프 가로 간격을 기준으로 계산합니다. 편차 높이는 변경되지 않습니다.</p>
   <div class="daily-config-header"><strong>평균선 기준연도</strong><span class="caption">기준기간의 각 날짜별 평균을 계산합니다.</span></div>
   <div class="daily-config-row">
     <label for="dailyAvgStart">평균 시작연도<input id="dailyAvgStart" type="number" min="1900" max="2100" value="2017"></label>
@@ -665,9 +673,20 @@ function dailySstData(){
  if(!avgValid&&!selectedValid)throw new Error('선택한 기준기간과 연도에 유효한 해수면온도 자료가 없습니다.');
  return {target,avgStart,avgEnd,avgYears,avgColor,selected,years,days,byRegion,dateFrom,dateTo};
 }
+function dailyStrokeSettings(model){
+ const spacing=784/Math.max(1,model.days.length-1);
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ const auto=$('dailyWidthAuto').checked;
+ const autoLine=clamp(.25+.11*spacing,.8,2.2);
+ return {auto,spacing,
+   mean:auto?autoLine:Number($('dailyMeanWidth').value),
+   accent:auto?autoLine:Number($('dailyAccentWidth').value),
+   gray:auto?clamp(autoLine*.85,.75,1.9):Number($('dailyGrayWidth').value),
+   bar:auto?Math.min(12,spacing*.70):Number($('dailyBarWidth').value)};
+}
 function dailySstSvg(region,model){
  const w=940,left=86,right=910,top=23,bottom=247,days=model.days;
- const data=model.byRegion[region],valid=[...data.avg.filter(Number.isFinite)];
+ const data=model.byRegion[region],valid=[...data.avg.filter(Number.isFinite)],stroke=dailyStrokeSettings(model);
  for(const item of model.selected)valid.push(...data.lines[item.year].filter(Number.isFinite));
  // Compact legend lives INSIDE the black plot frame, with data below its reserved band.
  function compactRanges(years){
@@ -716,9 +735,9 @@ function dailySstSvg(region,model){
      '<text x="'+x(i)+'" y="'+(bottom+19)+'" font-size="12" fill="#000000" text-anchor="middle">'+label+'</text>';
  }).join('');
  // Paint ordinary gray historical lines first so bars and colored years stay visible on overlaps.
- const grayLines=model.selected.filter(item=>item.color.toLowerCase()==='#c9cecf').map(item=>paths(data.lines[item.year],item.color,2.5,1)).join('');
- const accentLines=model.selected.filter(item=>item.color.toLowerCase()!=='#c9cecf').map(item=>paths(data.lines[item.year],item.color,2.5,1)).join('');
- const avg=paths(data.avg,model.avgColor,1.4,1);
+ const grayLines=model.selected.filter(item=>item.color.toLowerCase()==='#c9cecf').map(item=>paths(data.lines[item.year],item.color,stroke.gray,1)).join('');
+ const accentLines=model.selected.filter(item=>item.color.toLowerCase()!=='#c9cecf').map(item=>paths(data.lines[item.year],item.color,stroke.accent,1)).join('');
+ const avg=paths(data.avg,model.avgColor,stroke.mean,1);
  const legendStart=top+16;
  const legends=legend.map((entry,i)=>{
   const col=i%legendCols,row=Math.floor(i/legendCols),lx=left+9+col*202,ly=legendStart+row*legendRowHeight;
@@ -731,7 +750,7 @@ function dailySstSvg(region,model){
  }).join('');
  const titleYLabel='<text x="20" y="'+((dataTop+bottom)/2)+'" transform="rotate(-90 20 '+((dataTop+bottom)/2)+')" fill="#000000" font-size="14" text-anchor="middle">해수면 온도(℃)</text>';
  // Anomaly columns share the original SST Y-axis and are anchored to the daily mean curve.
- const barGroupWidth=Math.min(10,(plotXRight-plotXLeft)/Math.max(1,days.length-1)*.86);
+ const barGroupWidth=Math.min(stroke.bar,(plotXRight-plotXLeft)/Math.max(1,days.length-1)*.86);
  const colWidth=barYears.length?Math.max(.5,barGroupWidth/barYears.length):0;
  let anomalyBars='';
  for(let yi=0;yi<barYears.length;yi++){
@@ -789,9 +808,20 @@ function downloadDailySstPng(svgElement,filename,button){
  image.src=svgUrl;
 }
 
+function updateDailyStrokeControls(model){
+ const stroke=model?dailyStrokeSettings(model):null,auto=$('dailyWidthAuto').checked;
+ for(const [id,out,key] of [['dailyMeanWidth','dailyMeanWidthOut','mean'],['dailyAccentWidth','dailyAccentWidthOut','accent'],['dailyGrayWidth','dailyGrayWidthOut','gray'],['dailyBarWidth','dailyBarWidthOut','bar']]){
+  $(id).disabled=auto;
+  $(out).textContent=stroke?stroke[key].toFixed(2)+'px':auto?'자동':Number($(id).value).toFixed(1)+'px';
+ }
+ $('dailyWidthStatus').textContent=stroke?
+   (auto?'자동':'수동')+' · '+model.days.length+'일 · 하루 간격 '+stroke.spacing.toFixed(2)+'px · 평균선 '+stroke.mean.toFixed(2)+'px · 강조선 '+stroke.accent.toFixed(2)+'px · 회색선 '+stroke.gray.toFixed(2)+'px · 편차 막대 최대 '+stroke.bar.toFixed(2)+'px':
+   '선택한 날짜 수에 따라 시계열 및 편차 막대 굵기를 계산합니다.';
+}
 function makeDailySst(){
  try{
   const model=dailySstData(),names=['우리나라 주변 해역','서해','남해','동해'];
+  updateDailyStrokeControls(model);
   const grid=$('dailyGrid');grid.replaceChildren();
   for(const name of names){
    const card=document.createElement('article');card.className='daily-card';
@@ -857,6 +887,16 @@ $('dailySelectNone').onclick=()=>{
   bar.disabled=true;
  }
 };
+$('dailyWidthAuto').addEventListener('change',()=>{
+ updateDailyStrokeControls(STORE.dailySst);
+ if(STORE.dailySst)makeDailySst();
+});
+for(const id of ['dailyMeanWidth','dailyAccentWidth','dailyGrayWidth','dailyBarWidth']){
+ $(id).addEventListener('input',()=>{
+  updateDailyStrokeControls(STORE.dailySst);
+  if(STORE.dailySst)makeDailySst();
+ });
+}
 $('dailyMake').onclick=makeDailySst;
 $('dailyCsv').onclick=downloadDailySstCsv;
 
