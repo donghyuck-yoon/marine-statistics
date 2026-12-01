@@ -716,7 +716,7 @@ function dailySstSvg(region,model){
  // Paint ordinary gray historical lines first so bars and colored years stay visible on overlaps.
  const grayLines=model.selected.filter(item=>item.color.toLowerCase()==='#c9cecf').map(item=>paths(data.lines[item.year],item.color,2.5,1)).join('');
  const accentLines=model.selected.filter(item=>item.color.toLowerCase()!=='#c9cecf').map(item=>paths(data.lines[item.year],item.color,2.5,1)).join('');
- const avg=paths(data.avg,model.avgColor,3,1);
+ const avg=paths(data.avg,model.avgColor,1.4,1);
  const legendStart=top+16;
  const legends=legend.map((entry,i)=>{
   const col=i%legendCols,row=Math.floor(i/legendCols),lx=left+9+col*202,ly=legendStart+row*legendRowHeight;
@@ -729,8 +729,8 @@ function dailySstSvg(region,model){
  }).join('');
  const titleYLabel='<text x="20" y="'+((dataTop+bottom)/2)+'" transform="rotate(-90 20 '+((dataTop+bottom)/2)+')" fill="#000000" font-size="14" text-anchor="middle">해수면 온도(℃)</text>';
  // Anomaly columns share the original SST Y-axis and are anchored to the daily mean curve.
- const barGroupWidth=Math.min(14,(right-left)/Math.max(1,days.length-1)*.86);
- const colWidth=barYears.length?Math.max(.5,barGroupWidth/barYears.length*.89):0;
+ const barGroupWidth=Math.min(10,(plotXRight-plotXLeft)/Math.max(1,days.length-1)*.86);
+ const colWidth=barYears.length?Math.max(.5,barGroupWidth/barYears.length):0;
  let anomalyBars='';
  for(let yi=0;yi<barYears.length;yi++){
   const item=barYears[yi],values=data.lines[item.year];
@@ -742,9 +742,9 @@ function dailySstSvg(region,model){
    return '<rect class="daily-anomaly-bar" data-year="'+item.year+'" x="'+(center-colWidth/2).toFixed(2)+'" y="'+rectTop.toFixed(2)+'" width="'+colWidth.toFixed(2)+'" height="'+Math.max(.35,rectHeight).toFixed(2)+'" fill="'+color+'"><title>'+item.year+'년 '+days[i]+' · 관측 '+v.toFixed(2)+'℃ · 평균 '+ref.toFixed(2)+'℃ · 편차 '+(v-ref>0?'+':'')+(v-ref).toFixed(2)+'℃</title></rect>';
   }).join('');
  }
- // Keep colored bars below the year curves and the reference mean line.
+ // A configuration: draw anomaly bars over the SST and mean curves, preserving their actual heights.
  const plotBorder='<rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'" fill="none" stroke="#000000" stroke-width="1.5"/>';
- const lineArea=grid+monthLines(dataTop,bottom)+grayLines+anomalyBars+accentLines+avg+plotBorder+ticks+legends+titleYLabel;
+ const lineArea=grid+monthLines(dataTop,bottom)+grayLines+accentLines+avg+anomalyBars+plotBorder+ticks+legends+titleYLabel;
  const height=bottom+55;
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+height+'" style="font-family:Malgun Gothic, Apple SD Gothic Neo, sans-serif;" role="img" aria-label="'+escSvg(region+' 일별 해수면온도 및 평균선 기준 편차 막대')+'"><rect width="'+w+'" height="'+height+'" fill="#fff"/>'+lineArea+'</svg>';
 }
