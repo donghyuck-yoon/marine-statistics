@@ -692,9 +692,9 @@ function dailySstData(){
  const byRegion={},regions=['우리나라 주변 해역','서해','남해','동해'];
  let avgValid=0,selectedValid=0;
  for(const reg of regions){
-  const lines=Object.fromEntries(selected.map(item=>[item.year,days.map((_,i)=>values.get([item.year,reg,i])??null)]));
+  const lines=Object.fromEntries(selected.map(item=>[item.year,days.map((_,i)=>values.get([item.year,reg,i].join('|'))??null)]));
   const meanLine=days.map((_,i)=>{
-   const arr=avgYears.map(year=>values.get([year,reg,i])).filter(Number.isFinite);
+   const arr=avgYears.map(year=>values.get([year,reg,i].join('|'))).filter(Number.isFinite);
    return arr.length?mean(arr):null;
   });
   byRegion[reg]={lines,avg:meanLine};
